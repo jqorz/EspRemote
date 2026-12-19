@@ -1,0 +1,9 @@
+# Assisted claiming, the official default: during BLE provisioning the phone app
+# relays the exchange between the node and the claiming service, so the node
+# holds its certificate before it joins Wi-Fi.
+#
+# Self claiming (CONFIG_ESP_RMAKER_SELF_CLAIM=y) is only an option together with
+# CONFIG_ESP_RMAKER_ENABLE_CHALLENGE_RESPONSE=n: challenge response needs a node
+# that is already claimed, and self claiming registers the node only once it is
+# online.
+CONFIG_ESP_RMAKER_ASSISTED_CLAIM=y

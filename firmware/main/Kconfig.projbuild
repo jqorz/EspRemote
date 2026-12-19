@@ -1,0 +1,100 @@
+menu "4-Channel Switch Configuration"
+
+    config APP_NODE_NAME
+        string "Node name"
+        default "4CH Switch"
+        help
+            Name of the whole node, as shown in the phone app until the user
+            renames it.
+
+    config APP_NODE_TYPE
+        string "Node type"
+        default "Switch"
+        help
+            Type of the node. Keep it a single word without spaces.
+
+    config APP_CHANNEL_COUNT
+        int "Number of switch channels"
+        range 1 4
+        default 4
+        help
+            Number of independent switches exposed to the cloud.
+
+    # Channel N drives IN N on the opto board, whose header carries IN4 ~ IN1 on
+    # pins 1 ~ 4, so header pin n lines up with GPIO n.
+    config APP_CH1_GPIO
+        int "Channel 1 output GPIO (-1 for none)"
+        range -1 21
+        default 4
+
+    config APP_CH2_GPIO
+        int "Channel 2 output GPIO (-1 for none)"
+        range -1 21
+        default 3
+        depends on APP_CHANNEL_COUNT >= 2
+
+    config APP_CH3_GPIO
+        int "Channel 3 output GPIO (-1 for none)"
+        range -1 21
+        default 2
+        depends on APP_CHANNEL_COUNT >= 3
+
+    config APP_CH4_GPIO
+        int "Channel 4 output GPIO (-1 for none)"
+        range -1 21
+        default 1
+        depends on APP_CHANNEL_COUNT >= 4
+
+    config APP_OUTPUT_ACTIVE_HIGH
+        bool "Outputs are active high"
+        default y
+        help
+            Enable when the relay / MOSFET module switches on with a high
+            level. Disable for active-low modules so that "on" still means on.
+
+    config APP_BUTTON_GPIO
+        int "Push button GPIO (-1 to disable the button)"
+        range -1 21
+        default 9 if IDF_TARGET_ESP32C3
+        default -1
+        help
+            The BOOT button of ESP32-C3 DevKits and SuperMini style boards is
+            on GPIO9 and pulls it to ground when pressed.
+
+            A short press toggles the selected channel. Holding the button for
+            3 seconds clears the Wi-Fi credentials, holding it for 10 seconds
+            restores factory settings (which also removes the device from the
+            user's account).
+
+    config APP_BUTTON_CHANNEL
+        int "Channel toggled by a short button press (0 for none)"
+        range 0 APP_CHANNEL_COUNT
+        default 1
+        depends on APP_BUTTON_GPIO >= 0
+
+    config APP_LED_GPIO
+        int "Status LED GPIO (-1 to disable the LED)"
+        range -1 21
+        default 8 if IDF_TARGET_ESP32C3
+        default -1
+
+    config APP_LED_ACTIVE_HIGH
+        bool "LED is active high"
+        default n
+        depends on APP_LED_GPIO >= 0
+        help
+            ESP32-C3 SuperMini style boards light their LED with a low level,
+            so leave this off for those.
+
+    choice APP_LED_MODE
+        prompt "LED indicates"
+        default APP_LED_MODE_CONNECTION
+        depends on APP_LED_GPIO >= 0
+
+        config APP_LED_MODE_CONNECTION
+            bool "Cloud connection (solid when connected, blinking otherwise)"
+        config APP_LED_MODE_OUTPUTS
+            bool "Outputs (on while any channel is on)"
+    endchoice
+
+endmenu
